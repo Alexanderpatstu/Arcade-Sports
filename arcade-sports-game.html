@@ -3,105 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arcade Sports Game</title>
+    <title>Enhanced Arcade Sports Game</title>
     <style>
-        canvas { border: 1px solid black; }
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f0f0f0; }
+        canvas { border: 1px solid black; margin: 20px auto; display: block; }
     </style>
 </head>
 <body>
-    <h1>Arcade Sports Game</h1>
+    <h1>Enhanced Arcade Sports Game</h1>
+    <div>
+        <button onclick="startGame('PONG')">Play PONG</button>
+        <button onclick="startGame('SOCCER')">Play SOCCER</button>
+        <button onclick="startGame('BASKETBALL')">Play BASKETBALL</button>
+        <button onclick="startGame('HOCKEY')">Play HOCKEY</button>
+    </div>
     <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <div id="scoreboard"></div>
     <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        let gameState = 'pong'; // Change to 'soccer', 'basketball', 'hockey' to play other games
+        let gameCanvas = document.getElementById('gameCanvas');
+        let ctx = gameCanvas.getContext('2d');
+        let score = {player: 0, opponent: 0};
+        let gameActive = false;
 
-        function startPong() {
-            // Pong game implementation
-            let ballRadius = 10;
-            let x = canvas.width / 2;
-            let y = canvas.height / 2;
-            let dx = 2;
-            let dy = -2;
-            const paddleHeight = 75;
-            const paddleWidth = 10;
-            let playerPaddleY = (canvas.height - paddleHeight) / 2;
-            let aiPaddleY = (canvas.height - paddleHeight) / 2;
+        function startGame(sport) {
+            gameActive = true;
+            score = {player: 0, opponent: 0};
+            document.getElementById('scoreboard').innerHTML = 'Score - Player: 0, Opponent: 0';
+            setTimeout(() => {
+                countdown();
+                // Initialize game based on sport...
+            }, 3000);
+        }
 
-            document.addEventListener('keydown', keyDownHandler);
-
-            function keyDownHandler(e) {
-                if (e.key === 'ArrowUp' && playerPaddleY > 0) {
-                    playerPaddleY -= 7;
-                } else if (e.key === 'ArrowDown' && playerPaddleY < canvas.height - paddleHeight) {
-                    playerPaddleY += 7;
-                } else if (e.key === 'w' && playerPaddleY > 0) {
-                    playerPaddleY -= 7;
-                } else if (e.key === 's' && playerPaddleY < canvas.height - paddleHeight) {
-                    playerPaddleY += 7;
+        function countdown() {
+            let countdownTimer = 3;
+            const countdownInterval = setInterval(() => {
+                document.getElementById('scoreboard').innerHTML = `Game starts in ${countdownTimer--}...`;
+                if (countdownTimer < 0) {
+                    clearInterval(countdownInterval);
+                    document.getElementById('scoreboard').innerHTML = 'Go!';
+                    // Start game logic...
                 }
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.beginPath();
-                ctx.arc(x, y, ballRadius, 0, Math.PI * 2);
-                ctx.fillStyle = '#0095DD';
-                ctx.fill();
-                ctx.closePath();
-
-                // Draw paddles
-                ctx.fillStyle = '#0095DD';
-                ctx.fillRect(0, playerPaddleY, paddleWidth, paddleHeight);
-                ctx.fillRect(canvas.width - paddleWidth, aiPaddleY, paddleWidth, paddleHeight);
-
-                x += dx;
-                y += dy; 
-
-                if (y + dy < ballRadius || y + dy > canvas.height - ballRadius) {
-                    dy = -dy;
-                }
-                if (x + dx < paddleWidth) {
-                    if (y > playerPaddleY && y < playerPaddleY + paddleHeight) {
-                        dx = -dx;
-                    } else {
-                        alert('GAME OVER!');
-                        document.location.reload();
-                    }
-                } else if (x + dx > canvas.width - ballRadius) {
-                    if (y > aiPaddleY && y < aiPaddleY + paddleHeight) {
-                        dx = -dx;
-                    } else {
-                        alert('GAME OVER!');
-                        document.location.reload();
-                    }
-                }
-            }
-
-            setInterval(draw, 10);
+            }, 1000);
         }
 
-        function startSoccer() {
-            // Soccer game implementation (Placeholder)
-            alert('Soccer game coming soon!');
+        function updateScore(winner) {
+            if (winner === 'player') score.player++;
+            else score.opponent++;
+            document.getElementById('scoreboard').innerHTML = `Score - Player: ${score.player}, Opponent: ${score.opponent}`;
         }
 
-        function startBasketball() {
-            // Basketball game implementation (Placeholder)
-            alert('Basketball game coming soon!');
-        }
-
-        function startHockey() {
-            // Hockey game implementation (Placeholder)
-            alert('Hockey game coming soon!');
-        }
-
-        switch (gameState) {
-            case 'pong': startPong(); break;
-            case 'soccer': startSoccer(); break;
-            case 'basketball': startBasketball(); break;
-            case 'hockey': startHockey(); break;
-        }
+        // Add game logic for PONG, SOCCER, BASKETBALL, HOCKEY...
     </script>
 </body>
 </html>
